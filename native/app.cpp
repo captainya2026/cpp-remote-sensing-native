@@ -114,6 +114,11 @@ int main(int argc,char** argv){
     if(Gdiplus::GdiplusStartup(&token,&input,nullptr)!=Gdiplus::Ok)return 3;
     int status=1;
     try{
+        QTemporaryDir isolated(QDir::tempPath()+"/sensing-XXXXXX");
+        if(app.arguments().contains("--smoke")){
+            if(!isolated.isValid())return 5;
+            _putenv_s("REMOTE_SENSING_DATA_DIR",isolated.path().toUtf8().constData());
+        }
         desktop::Bridge api;
         desktop::Shell window; window.show();
         if(app.arguments().contains("--smoke"))desktop::smoke(window);

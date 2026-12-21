@@ -44,7 +44,7 @@ public:
             SeasonTable s(f.toStdWString(),csv.toStdWString());
             int r=ask("红光波段","3").toInt(),nir=ask("近红外波段","4").toInt();
             for(auto file:files)s.add(file.toStdWString(),r,nir);
-            analyze(s.assemble().at("plots"),str(QFileInfo(csv).fileName()));
+            auto plots=s.assemble().at("plots");if(mode==1)for(auto& p:plots)p["test"]=p.at("yield").is_null();analyze(plots,str(QFileInfo(csv).fileName()));
         });
         button("下载本表",[this]{static_cast<Grid*>(tabs->currentWidget())->exportCSV("plots.csv");});
         button("归档本表",[this]{int k=tabs->currentWidget()==grids[1];require(!outputs[k].empty(),"请先分析");

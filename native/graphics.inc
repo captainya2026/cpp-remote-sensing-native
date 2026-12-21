@@ -51,8 +51,12 @@ void simulate(QWidget* parent,QImage original,cv::Mat mask){
     auto redraw=[&]{
         try{
             cv::Mat grid=mask.clone();auto image=original.copy();
+            for(int y=0;y<mask.rows;y++){
+                auto row=reinterpret_cast<QRgb*>(image.scanLine(y));
+                for(int x=0;x<w;x++)if(mask.at<uchar>(y,x))row[x]=qRgb(56,158,213);
+            }
             for(auto [p,r]:blocks)cv::circle(grid,{p.x(),p.y()},r,cv::Scalar(0),-1);
-            require(grid.data[a]&&grid.data[b],"阻断区覆盖端点");
+            
             auto route=analysis::RoadGraph(grid).search(a,b,true);
             {
                 Gdiplus::Bitmap bitmap(w,image.height(),image.bytesPerLine(),PixelFormat32bppRGB,image.bits());

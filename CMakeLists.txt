@@ -96,3 +96,7 @@ add_custom_command(TARGET RemoteSensing POST_BUILD
 
 
 target_link_libraries(RemoteSensing PRIVATE opencv_core opencv_imgproc opencv_imgcodecs)
+add_custom_command(TARGET RemoteSensing POST_BUILD
+ COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:RemoteSensing>/imageformats"
+ COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:Qt6::QJpegPlugin>" "$<TARGET_FILE_DIR:RemoteSensing>/imageformats"
+ COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:Qt6::QOffscreenIntegrationPlugin>" "$<TARGET_FILE_DIR:RemoteSensing>/platforms")
