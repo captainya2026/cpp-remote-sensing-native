@@ -15,9 +15,6 @@ inline fs::path data(){
     if(!portable)if(auto s=std::getenv("REMOTE_SENSING_DATA_DIR"))return fs::u8path(s);
     return root/"data";
 }
-inline fs::path runtime(){
-    auto local=root/"runtime";
-    return portable||fs::exists(local/"rasterio.libs")?local:fs::u8path(GIS_PACKAGES);
-}
+inline fs::path runtime(){return root/"runtime";}
 inline fs::path model(const char* name){return root/"models"/name;}
 }

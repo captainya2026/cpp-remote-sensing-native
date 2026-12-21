@@ -60,14 +60,14 @@ struct Gdal {
 #undef GD
     Gdal(){
         namespace fs=std::filesystem;
-        for(auto& file:fs::directory_iterator(app::runtime()/"rasterio.libs")){
+        for(auto& file:fs::directory_iterator(app::runtime()/"bin")){
             auto name=file.path().filename().string();
             if(name.rfind("gdal",0)==0&&file.path().extension()==".dll"){
                 lib=LoadLibraryExW(file.path().c_str(),nullptr,LOAD_WITH_ALTERED_SEARCH_PATH);
                 if(lib)break;
             }
         }
-        if(!lib)throw std::runtime_error("无法载入 GDAL，请安装 Rasterio 环境");
+        if(!lib)throw std::runtime_error("无法载入 GDAL，请检查 runtime/bin");
 #define LOAD(f) f=symbol<decltype(f)>(#f)
         LOAD(GDALAllRegister);LOAD(CPLSetConfigOption);LOAD(VSIFileFromMemBuffer);
         LOAD(VSIGetMemFileBuffer);LOAD(GDALGetRasterDataType);
@@ -82,12 +82,12 @@ struct Gdal {
         LOAD(OGR_G_IsValid);LOAD(OGR_G_IsEmpty);LOAD(OGR_G_CreateGeometryFromJson);LOAD(OGR_G_DestroyGeometry);LOAD(OGR_G_Transform);
         LOAD(GDALRasterizeGeometries);
 #undef LOAD
-        CPLSetConfigOption("PROJ_DATA",(app::runtime()/"rasterio/proj_data").u8string().c_str());
-        CPLSetConfigOption("GDAL_DATA",(app::runtime()/"rasterio/gdal_data").u8string().c_str());
+        CPLSetConfigOption("PROJ_DATA",(app::runtime()/"proj").u8string().c_str());
+        CPLSetConfigOption("GDAL_DATA",(app::runtime()/"gdal").u8string().c_str());
         CPLSetConfigOption("GDAL_DISABLE_READDIR_ON_OPEN","EMPTY_DIR");
         CPLSetConfigOption("GDAL_HTTP_TIMEOUT","12");
         CPLSetConfigOption("GDAL_HTTP_CONNECTTIMEOUT","5");
-        CPLSetConfigOption("CURL_CA_BUNDLE",(app::runtime()/"certifi/cacert.pem").u8string().c_str());
+        CPLSetConfigOption("CURL_CA_BUNDLE",(app::runtime()/"certs/cacert.pem").u8string().c_str());
         CPLSetConfigOption("GDAL_SKIP","VRT WMS");
         GDALAllRegister();
     }

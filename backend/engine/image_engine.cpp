@@ -36,7 +36,7 @@ class RoadSession final : public InferenceSession {
     }
 public:
     RoadSession(){
-        auto dll=app::runtime()/"onnxruntime/capi/onnxruntime.dll";
+        auto dll=app::runtime()/"bin/onnxruntime.dll";
         static HMODULE lib=LoadLibraryExW(dll.c_str(),nullptr,LOAD_WITH_ALTERED_SEARCH_PATH);
         auto get=lib?reinterpret_cast<decltype(&OrtGetApiBase)>(GetProcAddress(lib,"OrtGetApiBase")):nullptr;
         if(!get||!(api=get()->GetApi(ORT_API_VERSION)))throw std::runtime_error("缺少 ONNX Runtime 1.19+");
