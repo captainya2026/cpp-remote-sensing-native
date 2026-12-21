@@ -1,0 +1,7 @@
+/build/
+/installers/
+/data/
+/models/
+__pycache__/
+/datasets/
+/Launcher.exe

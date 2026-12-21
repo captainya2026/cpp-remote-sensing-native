@@ -1,0 +1,34 @@
+import numpy as np
+import streamlit as st
+from PIL import ImageDraw
+from services.survey_engine import binary,png
+
+def explain(kind,mask,picture,details=None):
+    if kind=="变化监测":
+        added,removed,common=[details.get(k,0) for k in ("橙色新增","蓝色减少","绿色共有")]
+        net=added-removed
+        before=removed+common
+        rate=f"{net/before:+.1%}" if before else "前期为零，无法计算比例"
+        st.write(f"共同有效区内，建筑候选净变化为 {added:,} − {removed:,} = {net:+,} 像素，相对前期变化率为 {rate}。")
+        return
+    a=np.asarray(mask.convert("L"))>0
+    result=binary("regions",png(a.astype("uint8")*255))
+    total=result["total"]
+    if not total:
+        st.caption("未检出前景。请先核对影像尺度和拍摄季节，不能据此认定地物不存在。")
+        return
+    n=result["regions"]
+    largest=result["boxes"][0][-1]
+    st.write(f"候选覆盖率 {total:,} ÷ {a.size:,} = {total/a.size:.3%}。按八邻域得到 {n:,} 个连通斑块，最大斑块占候选区域的 {largest/total:.1%}。")
+    if kind not in ("建筑物提取","耕地提取","道路提取"):
+        st.caption("覆盖率只统计预测前景。")
+    if st.checkbox("定位最大的三个候选斑块",key="inspect-"+kind):
+        canvas=picture.convert("RGB").copy()
+        draw=ImageDraw.Draw(canvas)
+        rows=[]
+        for rank,(x,y,w,h,size) in enumerate(result["boxes"],1):
+            draw.rectangle((x,y,x+w-1,y+h-1),outline="#ffbc22",width=3)
+            draw.text((x,y),str(rank),fill="white",stroke_width=2,stroke_fill="black",font_size=20)
+            rows.append({"标记":rank,"候选像素":size,"左上角 (列, 行)":f"{x}, {y}"})
+        st.image(canvas,caption="黄色框为斑块外接矩形，面积按框内对应斑块的实际像素计算。")
+        st.dataframe(rows,hide_index=True)
