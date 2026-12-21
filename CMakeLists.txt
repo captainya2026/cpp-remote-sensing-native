@@ -81,3 +81,16 @@ if(BUILD_TESTING)
 endif()
 
 find_package(Qt6 REQUIRED COMPONENTS Widgets Concurrent)
+add_executable(RemoteSensing WIN32 native/app.cpp native/bridge.cpp)
+target_compile_features(RemoteSensing PRIVATE cxx_std_17)
+target_compile_options(RemoteSensing PRIVATE /utf-8 /bigobj /EHsc /MP)
+target_include_directories(RemoteSensing PRIVATE third_party/cpp-httplib "${CMAKE_BINARY_DIR}")
+target_compile_definitions(RemoteSensing PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN QT_NO_KEYWORDS REMOTE_WEB_DIR="${CMAKE_SOURCE_DIR}/web")
+target_link_libraries(RemoteSensing PRIVATE engine Qt6::Widgets Qt6::Concurrent gdiplus ws2_32 bcrypt)
+foreach(lib Qt6::Widgets Qt6::Core Qt6::Gui Qt6::Concurrent opencv_world)
+ add_custom_command(TARGET RemoteSensing POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:${lib}>" "$<TARGET_FILE_DIR:RemoteSensing>")
+endforeach()
+add_custom_command(TARGET RemoteSensing POST_BUILD
+ COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:RemoteSensing>/platforms"
+ COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:Qt6::QWindowsIntegrationPlugin>" "$<TARGET_FILE_DIR:RemoteSensing>/platforms")
+
