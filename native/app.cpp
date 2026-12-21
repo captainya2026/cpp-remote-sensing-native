@@ -11,6 +11,9 @@
 #include <QtWidgets>
 #include <QtConcurrent>
 #include <windowsx.h>
+#undef GetWindowFont
+#undef SetWindowFont
+#include <opencv2/imgproc.hpp>
 #include <gdiplus.h>
 
 namespace desktop {
@@ -87,7 +90,9 @@ public:
     }
 };
 }
-namespace desktop {void smoke(Shell&);}
+namespace desktop {
+#include "smoke.inc"
+}
 int main(int argc,char** argv){
     QApplication app(argc,argv);
     QCoreApplication::setApplicationName("RemoteSensing");

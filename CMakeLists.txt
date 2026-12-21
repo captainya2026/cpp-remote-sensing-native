@@ -94,3 +94,5 @@ add_custom_command(TARGET RemoteSensing POST_BUILD
  COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:RemoteSensing>/platforms"
  COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:Qt6::QWindowsIntegrationPlugin>" "$<TARGET_FILE_DIR:RemoteSensing>/platforms")
 
+
+target_link_libraries(RemoteSensing PRIVATE opencv_core opencv_imgproc opencv_imgcodecs)
