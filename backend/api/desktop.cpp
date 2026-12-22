@@ -7,31 +7,40 @@ namespace remote {
 class DemoLibrary {
 public:
     static Id import(const std::string& key){
-        struct Sample{const char* area;const char* date;};
+        struct Sample{const char* area;const char* date;const char* code;const char* title;};
         static const std::map<std::string,Sample> allowed={
-            {"mixed",{"Ames 城乡交界","2021-08-18"}},{"soy",{"CDL Soy","2021-08-18"}},
-            {"before",{"Ames A","2021-08-18"}},{"after",{"Ames A","2023-09-02"}}};
+            {"mixed",{"Ames 城乡交界","2021-08-18","01","城乡三项提取 · 建筑物提取"}},
+            {"green",{"Ames 植被","2023-09-02","02","疑似植被提取"}},
+            {"soy",{"CDL Soy","2021-08-18","03","耕地提取"}},
+            {"roads",{"Phoenix 市区","2021-11-12","04","道路提取 · 城市路网"}},
+            {"before",{"Ames A","2021-08-18","05","变化监测 · 前期"}},
+            {"after",{"Ames A","2023-09-02","06","变化监测 · 后期"}}};
         auto s=allowed.at(key);
         Json config;
         std::ifstream(app::root/"config"/"teaching.json")>>config;
-        std::string product=config.at("products").at(s.date).get<std::string>()+"-"+s.area;
+        std::string scene=key=="roads"?"az_m_3311240_nw_12_060_20211112":config.at("products").at(s.date).get<std::string>();
+        std::string bounds=key=="roads"?"-112.105,33.448,-112.078,33.470":key=="green"?"-93.665,42.006,-93.656,42.012":config.at("areas").at(s.area).get<std::string>();
+        std::string product=scene+"-"+s.area;
         Database db;
         db.exec("PRAGMA foreign_keys=ON;PRAGMA busy_timeout=15000;BEGIN IMMEDIATE");
+        auto number=[&](Id id){
+            Statement set(db.db,"UPDATE OR IGNORE images SET code=?,name=? WHERE id=? AND coalesce(code,'')='' AND (name LIKE 'NAIP %' OR name=?)");
+            set.bind(1,std::string(s.code));set.bind(2,std::string(s.title));set.bind(3,id);set.bind(4,std::string(s.title));set.step();
+        };
         Statement current(db.db,"SELECT image FROM products WHERE source='NAIP' AND product=?");
         current.bind(1,product);
-        if(current.step()){Id id=current.number(0);db.exec("COMMIT");return id;}
-        auto path=app::root/(app::portable?"samples":"datasets/public_samples")/(key+".tif");
+        if(current.step()){Id id=current.number(0);number(id);db.exec("COMMIT");return id;}
+        auto path=key=="roads"?app::root/"native/assets/roads.tif":key=="green"?app::root/"native/assets/ames.png":app::root/(app::portable?"samples":"datasets/public_samples")/(key+".tif");
         std::ifstream in(path,std::ios::binary);
         if(!in)throw std::runtime_error("本地缺少教学影像，请使用自有影像");
         std::string raw((std::istreambuf_iterator<char>(in)),{});
-        GeoRaster raster(raw);
-        auto png=ImageEngine::png(raster.rgb());
+        auto png=key=="green"?raw:ImageEngine::png(GeoRaster(raw).rgb());
         Statement add(db.db,"INSERT INTO images(id,name,area,captured,original,preview) SELECT last_id+1,?,?,?,?,? FROM catalog_ids WHERE kind='image'");
-        add.bind(1,std::string("NAIP ")+s.area+" "+s.date);add.bind(2,s.area);add.bind(3,s.date);
+        add.bind(1,std::string(s.title));add.bind(2,s.area);add.bind(3,s.date);
         add.blob(4,raw);add.blob(5,png);add.step();
         Id id=sqlite3_last_insert_rowid(db.db);
         Statement meta(db.db,"INSERT INTO products(source,product,bounds,image) VALUES('NAIP',?,?,?)");
-        meta.bind(1,product);meta.bind(2,config.at("areas").at(s.area).get<std::string>());meta.bind(3,id);meta.step();
+        meta.bind(1,product);meta.bind(2,bounds);meta.bind(3,id);meta.step();number(id);
         db.exec("COMMIT");return id;
     }
 };

@@ -73,7 +73,7 @@ class ExtractPage:public Page{
         message->setText(info);
     }
     void launch(bool useDemo){
-        image=useDemo?example(type==3?"before":type==1?"soy":"mixed"):src->currentData().toLongLong();
+        image=useDemo?example(type==3?"before":type==1?"soy":type==2?"roads":"mixed"):src->currentData().toLongLong();
         require(image>0,"请先导入影像");
         Id second=type==3?(useDemo?example("after"):other->currentData().toLongLong()):0;
         if(type==3)require(second&&image!=second,"请选择两期不同影像");

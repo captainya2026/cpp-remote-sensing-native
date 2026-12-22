@@ -41,7 +41,7 @@ void simulate(QWidget* parent,QImage original,cv::Mat mask){
     QDialog d(parent);d.resize(1050,780);d.setWindowTitle("道路阻断模拟");
     auto layout=new QVBoxLayout(&d);auto tools=new QHBoxLayout;layout->addLayout(tools);
     auto choice=new QComboBox;choice->addItems({"标记阻断区","起点","终点"});tools->addWidget(choice);
-    auto radius=new QSpinBox;radius->setRange(1,200);radius->setValue(10);radius->setSuffix(" px");tools->addWidget(radius);
+    auto radius=new QSpinBox;radius->setRange(1,200);radius->setValue(16);radius->setSuffix(" px");tools->addWidget(radius);
     auto undo=new QPushButton("撤销阻断");tools->addWidget(undo);
     auto info=new QLabel;layout->addWidget(info);
     auto c=new Canvas;layout->addWidget(c,1);c->setAttribute(Qt::WA_NativeWindow);

@@ -16,7 +16,7 @@ class GreenPage:public Page{
     }
 public:
     GreenPage():Page("疑似植被提取"){
-        button("运行模板",[this]{load(app::root/"native/assets/ames.png");});
+        button("运行模板",[this]{example("green");load(app::root/"native/assets/ames.png");});
         button("上传影像",[this]{auto f=choose("上传影像","图片 (*.jpg *.jpeg *.png)");if(!f.isEmpty())load(f.toStdWString());});
         bar->addWidget(new QLabel("ExG 阈值"));t->setRange(-510,510);t->setValue(30);bar->addWidget(t);
         connect(t,&QSpinBox::valueChanged,this,[this]{run([this]{redraw();});});

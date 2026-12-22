@@ -28,8 +28,8 @@ Id example(string key){return call("/desk/sample",key).at("id").get<Id>();}
 Id enqueue(string kind,Json args){return call("/api/native/enqueue",{{"kind",kind},{"args",args}}).at("id").get<Id>();}
 void fillImages(QComboBox* c){
     auto old=c->currentData();c->clear();
-    for(auto& r:query("SELECT id,name,captured FROM images ORDER BY id DESC",3))
-        c->addItem(text(r[0])+" · "+text(r[1])+"  "+text(r[2]),text(r[0]).toLongLong());
+    for(auto& r:query("SELECT id,coalesce(code,cast(id as text)),name,captured FROM images ORDER BY code IS NULL,code,id DESC",4))
+        c->addItem(text(r[1])+" · "+text(r[2])+"  "+text(r[3]),text(r[0]).toLongLong());
     if(c->findData(old)>=0)c->setCurrentIndex(c->findData(old));
 }
 class Grid:public QTableWidget{
@@ -156,7 +156,7 @@ public:
         });
     }
     void refresh()override{
-        if(type==0)grid->showRows({"ID","编号","名称","样区","采集日期"},query("SELECT id,code,name,area,captured FROM images ORDER BY id DESC",5));
+        if(type==0){grid->showRows({"ID","编号","名称","样区","采集日期"},query("SELECT id,code,name,area,captured FROM images ORDER BY code IS NULL,code,id DESC",5));grid->hideColumn(0);}
         if(type==1)grid->showRows({"ID","样区与日期","状态","详情"},query("SELECT id,params,status,detail FROM runs WHERE kind='下载' ORDER BY id DESC",4));
         if(type==2){grid->showRows({"ID","名称","类别","字节"},call("/tools/materials"));}
         if(type==3)grid->showRows({"ID","任务","样本资料"},query("SELECT id,kind,meta FROM samples ORDER BY id DESC",3));

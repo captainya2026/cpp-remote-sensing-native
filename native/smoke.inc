@@ -24,10 +24,17 @@ void smoke(Shell& s){
             QString stats;
             compose(preview(example("before")),{tasks.back()},60,1,stats);
             stats.clear();tasks.pop_back();
-            auto roads=decode(tasks.at(2).data(),0);auto net=analysis::RoadGraph(roads).inspect();
+            auto road=submitCase(2,example("roads")).front();
+            for(int t=0;t<240&&road.status()!="完成"&&road.status()!="失败";t++)QThread::msleep(500);
+            require(!road.data().empty(),road.detail());
+            auto roads=decode(road.data(),0);auto net=analysis::RoadGraph(roads).inspect();
             require(net.start>=0&&net.end>=0,"没有可用路网");
             auto route=analysis::RoadGraph(roads).search(net.start,net.end,true);
             require(!route.path.empty(),"路径为空");
+            auto blocked=roads.clone();cv::circle(blocked,{884,293},16,cv::Scalar(0),-1);
+            auto detour=analysis::RoadGraph(blocked).search(net.start,net.end,true);
+            log<<"Phoenix "<<route.cost<<" -> "<<detour.cost<<endl;
+            require(detour.cost>route.cost,"未找到绕行路径");
             Canvas canvas;canvas.resize(500,500);canvas.set(QImage(100,100,QImage::Format_RGB32));QPoint picked;
             canvas.click=[&](QPoint p){picked=p;};MSG m{};m.message=WM_LBUTTONDOWN;
             int x=int(250*canvas.devicePixelRatioF());m.lParam=MAKELPARAM(x,x);qintptr r=0;

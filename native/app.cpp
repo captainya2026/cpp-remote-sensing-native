@@ -120,6 +120,10 @@ int main(int argc,char** argv){
             _putenv_s("REMOTE_SENSING_DATA_DIR",isolated.path().toUtf8().constData());
         }
         desktop::Bridge api;
+        if(app.arguments().contains("--templates")){
+            for(auto key:{"mixed","green","soy","roads","before","after"})desktop::example(key);
+            return 0;
+        }
         desktop::Shell window; window.show();
         if(app.arguments().contains("--smoke"))desktop::smoke(window);
         status=app.exec();
